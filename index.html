@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prières du Matin — Guide Interactif</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Noto+Serif+Hebrew:wght@300;400;700&display=swap');
+
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C97A;
+    --gold-pale: #F5E8C0;
+    --deep: #0E0A1A;
+    --dark: #1A1230;
+    --mid: #2A1F45;
+    --text: #F0E8D5;
+    --text-dim: #B8A98A;
+    --accent-blue: #4A7FA5;
+    --accent-teal: #2E8B7A;
+    --red-deep: #8B2E2E;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--deep);
+    color: var(--text);
+    font-family: 'Crimson Pro', Georgia, serif;
+    font-size: 17px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ===== STARFIELD BACKGROUND ===== */
+  #stars {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 60px 20px;
+    background: radial-gradient(ellipse at 50% 30%, #2A1F55 0%, #0E0A1A 70%);
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(circle at 20% 80%, rgba(201,168,76,0.08) 0%, transparent 50%),
+      radial-gradient(circle at 80% 20%, rgba(74,127,165,0.08) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  .menorah-icon {
+    font-size: 4rem;
+    margin-bottom: 20px;
+    animation: float 4s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px rgba(201,168,76,0.6));
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-12px); }
+  }
+
+  .hero-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(2rem, 6vw, 4.5rem);
+    font-weight: 900;
+    color: var(--gold);
+    letter-spacing: 0.08em;
+    text-shadow: 0 0 40px rgba(201,168,76,0.4);
+    animation: fadeInDown 1s ease;
+    line-height: 1.2;
+  }
+
+  .hero-subtitle {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    color: var(--text-dim);
+    margin-top: 12px;
+    letter-spacing: 0.2em;
+    animation: fadeInDown 1.2s ease;
+  }
+
+  .hero-divider {
+    width: 200px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 30px auto;
+    animation: expandWidth 1.5s ease;
+  }
+
+  .hero-verse {
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--gold-light);
+    max-width: 550px;
+    animation: fadeInUp 1.4s ease;
+    padding: 0 20px;
+  }
+
+  @keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes expandWidth {
+    from { width: 0; }
+    to { width: 200px; }
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    animation: bounce 2s ease-in-out infinite;
+    color: var(--gold);
+    font-size: 1.5rem;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+
+  /* ===== NAVIGATION ===== */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(14,10,26,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(201,168,76,0.3);
+    padding: 0;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  nav::-webkit-scrollbar { height: 3px; }
+  nav::-webkit-scrollbar-track { background: var(--deep); }
+  nav::-webkit-scrollbar-thumb { background: var(--gold); }
+
+  .nav-inner {
+    display: inline-flex;
+    gap: 0;
+    min-width: 100%;
+    justify-content: center;
+  }
+
+  nav a {
+    display: inline-block;
+    padding: 14px 18px;
+    color: var(--text-dim);
+    text-decoration: none;
+    font-family: 'Cinzel', serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    transition: all 0.3s;
+    border-bottom: 2px solid transparent;
+    text-transform: uppercase;
+  }
+
+  nav a:hover, nav a.active {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+    background: rgba(201,168,76,0.05);
+  }
+
+  /* ===== MAIN CONTENT ===== */
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 20px 80px;
+  }
+
+  /* ===== SECTION ===== */
+  .section {
+    padding: 60px 0 20px;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .section.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+
+  .section-number {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    color: var(--gold);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    background: rgba(201,168,76,0.1);
+    border: 1px solid rgba(201,168,76,0.3);
+    padding: 4px 10px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(201,168,76,0.5), transparent);
+  }
+
+  .section-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.3rem, 3vw, 2rem);
+    color: var(--gold);
+    margin-bottom: 8px;
+    text-shadow: 0 0 20px rgba(201,168,76,0.2);
+  }
+
+  .section-subtitle {
+    font-size: 0.9rem;
+    color: var(--text-dim);
+    font-style: italic;
+    letter-spacing: 0.05em;
+  }
+
+  /* ===== PRAYER CARDS ===== */
+  .prayer-card {
+    background: linear-gradient(135deg, rgba(42,31,69,0.6) 0%, rgba(26,18,48,0.8) 100%);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 8px;
+    padding: 28px 32px;
+    margin: 16px 0;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s ease;
+    cursor: pointer;
+  }
+
+  .prayer-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px;
+    height: 100%;
+    background: linear-gradient(180deg, var(--gold), transparent);
+    opacity: 0.6;
+  }
+
+  .prayer-card:hover {
+    border-color: rgba(201,168,76,0.5);
+    background: linear-gradient(135deg, rgba(52,38,80,0.7) 0%, rgba(30,22,55,0.9) 100%);
+    transform: translateX(4px);
+    box-shadow: -4px 0 20px rgba(201,168,76,0.1), 0 4px 30px rgba(0,0,0,0.3);
+  }
+
+  .card-letter {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    font-family: 'Cinzel', serif;
+    font-size: 2.5rem;
+    color: rgba(201,168,76,0.08);
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  .card-name {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    color: var(--gold-light);
+    letter-spacing: 0.1em;
+    margin-bottom: 4px;
+  }
+
+  .card-moment {
+    font-size: 0.82rem;
+    color: var(--accent-teal);
+    font-style: italic;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .card-moment::before {
+    content: '◆';
+    font-size: 0.5rem;
+  }
+
+  .card-blessing {
+    font-style: italic;
+    color: var(--text);
+    font-size: 1rem;
+    line-height: 1.8;
+    padding: 14px 18px;
+    background: rgba(201,168,76,0.04);
+    border-left: 2px solid rgba(201,168,76,0.3);
+    border-radius: 0 4px 4px 0;
+  }
+
+  /* ===== PSALM DISPLAY ===== */
+  .psalm-container {
+    background: linear-gradient(135deg, rgba(20,14,40,0.9) 0%, rgba(14,10,26,0.95) 100%);
+    border: 1px solid rgba(201,168,76,0.25);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 20px 0;
+  }
+
+  .psalm-header {
+    background: linear-gradient(90deg, rgba(201,168,76,0.15), transparent);
+    padding: 20px 30px;
+    border-bottom: 1px solid rgba(201,168,76,0.15);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .psalm-number {
+    font-family: 'Cinzel', serif;
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--gold);
+    opacity: 0.6;
+    line-height: 1;
+  }
+
+  .psalm-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem;
+    color: var(--gold-light);
+  }
+
+  .psalm-body {
+    padding: 24px 30px;
+    font-style: italic;
+    font-size: 1rem;
+    line-height: 2;
+    color: var(--text-dim);
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.6s ease, padding 0.3s ease;
+  }
+
+  .psalm-body.expanded {
+    max-height: 2000px;
+    color: var(--text);
+  }
+
+  .psalm-body p { margin-bottom: 10px; }
+
+  .psalm-toggle {
+    display: block;
+    width: 100%;
+    background: none;
+    border: none;
+    border-top: 1px solid rgba(201,168,76,0.1);
+    color: var(--gold);
+    padding: 12px;
+    cursor: pointer;
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    transition: background 0.3s;
+  }
+
+  .psalm-toggle:hover { background: rgba(201,168,76,0.05); }
+
+  /* ===== ADON OLAM TABLE ===== */
+  .adon-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+  }
+
+  .adon-table tr {
+    border-bottom: 1px solid rgba(201,168,76,0.08);
+    transition: background 0.3s;
+  }
+
+  .adon-table tr:hover {
+    background: rgba(201,168,76,0.05);
+  }
+
+  .adon-table td {
+    padding: 12px 16px;
+    font-size: 0.95rem;
+  }
+
+  .adon-table td:first-child {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    color: var(--gold);
+    width: 50px;
+    text-align: center;
+    opacity: 0.7;
+  }
+
+  .adon-table td:last-child {
+    font-style: italic;
+    color: var(--text);
+  }
+
+  /* ===== CONFESSION LIST ===== */
+  .confession-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+    margin: 16px 0;
+  }
+
+  .confession-item {
+    background: rgba(139,46,46,0.08);
+    border: 1px solid rgba(139,46,46,0.25);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 0.92rem;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s;
+  }
+
+  .confession-item:hover {
+    background: rgba(139,46,46,0.15);
+    border-color: rgba(139,46,46,0.5);
+    color: var(--text);
+    transform: translateX(3px);
+  }
+
+  .confession-item::before {
+    content: '✦';
+    color: rgba(139,46,46,0.6);
+    font-size: 0.7rem;
+    flex-shrink: 0;
+  }
+
+  /* ===== BLESSINGS 19 ===== */
+  .amida-card {
+    background: linear-gradient(135deg, rgba(26,18,48,0.8), rgba(14,10,26,0.9));
+    border: 1px solid rgba(74,127,165,0.25);
+    border-radius: 8px;
+    padding: 0;
+    margin: 12px 0;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+
+  .amida-card:hover { border-color: rgba(74,127,165,0.5); }
+
+  .amida-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 24px;
+    cursor: pointer;
+    background: linear-gradient(90deg, rgba(74,127,165,0.08), transparent);
+    user-select: none;
+  }
+
+  .amida-num {
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--accent-blue);
+    min-width: 28px;
+  }
+
+  .amida-name {
+    flex: 1;
+    font-family: 'Cinzel', serif;
+    font-size: 0.9rem;
+    color: var(--text);
+  }
+
+  .amida-name span {
+    display: block;
+    font-family: 'Crimson Pro', serif;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    font-style: italic;
+    letter-spacing: 0;
+    font-weight: 300;
+    margin-top: 1px;
+  }
+
+  .amida-arrow {
+    color: var(--accent-blue);
+    transition: transform 0.3s;
+    font-size: 0.8rem;
+  }
+
+  .amida-card.open .amida-arrow { transform: rotate(180deg); }
+
+  .amida-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.5s ease;
+    padding: 0 24px;
+  }
+
+  .amida-card.open .amida-body {
+    max-height: 600px;
+    padding-bottom: 20px;
+  }
+
+  .amida-body blockquote {
+    font-style: italic;
+    font-size: 0.97rem;
+    color: var(--text);
+    line-height: 1.8;
+    border-left: 2px solid rgba(74,127,165,0.4);
+    padding-left: 16px;
+    margin: 8px 0 0;
+  }
+
+  /* ===== QUOTE BLOCK ===== */
+  .quote-block {
+    margin: 20px 0;
+    padding: 24px 28px;
+    background: linear-gradient(135deg, rgba(42,31,69,0.4), rgba(14,10,26,0.6));
+    border-left: 3px solid var(--gold);
+    border-radius: 0 8px 8px 0;
+    position: relative;
+  }
+
+  .quote-block::before {
+    content: '❝';
+    position: absolute;
+    top: -10px;
+    left: 20px;
+    font-size: 2rem;
+    color: rgba(201,168,76,0.3);
+  }
+
+  .quote-block p {
+    font-style: italic;
+    font-size: 1rem;
+    line-height: 1.9;
+    color: var(--text);
+  }
+
+  .quote-ref {
+    margin-top: 10px;
+    font-size: 0.8rem;
+    color: var(--gold);
+    font-family: 'Cinzel', serif;
+    letter-spacing: 0.1em;
+  }
+
+  /* ===== ATTRIBUTES TABLE ===== */
+  .attributes-box {
+    background: linear-gradient(135deg, rgba(42,31,69,0.6), rgba(14,10,26,0.8));
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 10px;
+    padding: 28px;
+    margin: 20px 0;
+    text-align: center;
+  }
+
+  .attributes-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    color: var(--gold);
+    letter-spacing: 0.15em;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+
+  .attributes-verse {
+    font-style: italic;
+    font-size: 1.05rem;
+    line-height: 2;
+    color: var(--text);
+  }
+
+  /* ===== GESTURE STEPS ===== */
+  .gesture-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 16px 0;
+  }
+
+  .gesture-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 18px;
+    background: rgba(46,139,122,0.08);
+    border: 1px solid rgba(46,139,122,0.2);
+    border-radius: 6px;
+    transition: all 0.3s;
+  }
+
+  .gesture-step:hover {
+    background: rgba(46,139,122,0.15);
+    border-color: rgba(46,139,122,0.4);
+  }
+
+  .step-num {
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--accent-teal);
+    background: rgba(46,139,122,0.15);
+    border: 1px solid rgba(46,139,122,0.3);
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* ===== SHEMA SECTIONS ===== */
+  .shema-section {
+    margin: 16px 0;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .shema-tab {
+    background: linear-gradient(90deg, rgba(201,168,76,0.12), rgba(42,31,69,0.5));
+    border: 1px solid rgba(201,168,76,0.2);
+    padding: 14px 24px;
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    color: var(--gold-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: all 0.3s;
+  }
+
+  .shema-tab:hover { background: linear-gradient(90deg, rgba(201,168,76,0.2), rgba(52,38,80,0.6)); }
+
+  .shema-ref {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+  }
+
+  .shema-body {
+    background: rgba(14,10,26,0.8);
+    border: 1px solid rgba(201,168,76,0.1);
+    border-top: none;
+    padding: 20px 24px;
+    font-style: italic;
+    font-size: 0.97rem;
+    line-height: 1.9;
+    color: var(--text);
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.6s ease, padding 0.3s;
+  }
+
+  .shema-body.expanded {
+    max-height: 1000px;
+  }
+
+  /* ===== SEPARATOR ===== */
+  .sep {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 50px 0 30px;
+  }
+
+  .sep-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(201,168,76,0.4), transparent);
+  }
+
+  .sep-star {
+    color: var(--gold);
+    font-size: 1.1rem;
+    opacity: 0.6;
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    text-align: center;
+    padding: 40px 20px;
+    border-top: 1px solid rgba(201,168,76,0.15);
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    font-style: italic;
+  }
+
+  footer .footer-symbol {
+    font-size: 2rem;
+    display: block;
+    margin-bottom: 12px;
+    filter: drop-shadow(0 0 10px rgba(201,168,76,0.4));
+  }
+
+  /* ===== PROGRESS BAR ===== */
+  #progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gold), var(--accent-blue));
+    z-index: 200;
+    transition: width 0.1s;
+    width: 0%;
+  }
+
+  /* ===== BACK TO TOP ===== */
+  #back-top {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 44px;
+    height: 44px;
+    background: rgba(201,168,76,0.15);
+    border: 1px solid rgba(201,168,76,0.4);
+    border-radius: 50%;
+    color: var(--gold);
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+    opacity: 0;
+    z-index: 50;
+  }
+
+  #back-top.show { opacity: 1; }
+  #back-top:hover { background: rgba(201,168,76,0.3); transform: translateY(-3px); }
+
+  /* ===== PULSE BADGE ===== */
+  .pulse-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(46,139,122,0.15);
+    border: 1px solid rgba(46,139,122,0.3);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 0.8rem;
+    color: var(--accent-teal);
+    font-family: 'Cinzel', serif;
+    letter-spacing: 0.05em;
+    margin: 6px 0;
+  }
+
+  .pulse-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-teal);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.7); }
+  }
+
+  /* ===== HIGHLIGHT BOX ===== */
+  .highlight-box {
+    background: linear-gradient(135deg, rgba(201,168,76,0.08), rgba(201,168,76,0.03));
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin: 20px 0;
+    position: relative;
+  }
+
+  .highlight-box::after {
+    content: '✦';
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--deep);
+    padding: 0 8px;
+    color: var(--gold);
+    font-size: 0.8rem;
+  }
+
+  @media (max-width: 600px) {
+    .prayer-card { padding: 20px; }
+    .confession-grid { grid-template-columns: 1fr 1fr; }
+    nav a { padding: 12px 12px; font-size: 0.65rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+<canvas id="stars"></canvas>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="menorah-icon">🕎</div>
+  <h1 class="hero-title">Prières du Matin</h1>
+  <p class="hero-subtitle">Shaharit — Guide Complet</p>
+  <div class="hero-divider"></div>
+  <p class="hero-verse">"Écoute Israël, l'Éternel est notre Dieu, l'Éternel est UN."</p>
+  <div class="scroll-hint">↓</div>
+</section>
+
+<!-- NAVIGATION -->
+<nav>
+  <div class="nav-inner">
+    <a href="#reveil">Réveil</a>
+    <a href="#15-benedictions">15 Bénédictions</a>
+    <a href="#torah">Torah</a>
+    <a href="#adon-olam">Adon Olam</a>
+    <a href="#psaumes">Psaumes</a>
+    <a href="#shema">Chema</a>
+    <a href="#amida">Amida (19)</a>
+    <a href="#tahanoun">Tahanoun</a>
+  </div>
+</nav>
+
+<main>
+
+<!-- ============ SECTION 1: RÉVEIL ============ -->
+<section class="section" id="reveil">
+  <div class="section-header">
+    <span class="section-number">01</span>
+    <div class="section-line"></div>
+  </div>
+  <h2 class="section-title">🌅 Le Réveil</h2>
+  <p class="section-subtitle">Modeh Ani & Lavage rituel</p>
+
+  <div class="prayer-card">
+    <div class="card-letter">מ</div>
+    <div class="card-name">Modeh Ani — La Prière du Réveil</div>
+    <div class="card-blessing">
+      "Je Te rends grâce, Roi vivant et éternel, de m'avoir restitué mon âme avec miséricorde. Grande est Ta fidélité."
+    </div>
+  </div>
+
+  <div class="prayer-card">
+    <div class="card-letter">נ</div>
+    <div class="card-name">Lavage Rituel des Mains</div>
+    <div class="card-moment">Réciter après s'être séché les mains</div>
+    <div class="card-blessing">
+      "Béni sois-Tu, Éternel notre Dieu, Roi de l'univers, qui nous a sanctifiés par Ses commandements et nous a ordonné le lavage des mains."
+    </div>
+  </div>
+
+  <div class="prayer-card">
+    <div class="card-letter">ב</div>
+    <div class="card-name">La Bénédiction Longue — Après le Lavage du Visage</div>
+    <div class="card-blessing">
+      "Béni sois-Tu... qui écarte le sommeil de mes yeux et l'assoupissement de mes paupières. Que soit Ta volonté... de nous habituer à Ta Torah, de nous attacher à Tes commandements, de ne pas nous mener au péché... éloigne-nous du mauvais penchant... conduis-nous à la vie éternelle... protège-nous de la peste, de l'épée, de la famine... Béni sois-Tu, qui écoute la prière. Béni sois-Tu, qui accorde de bonnes grâces à Son peuple Israël."
+    </div>
+  </div>
+</section>
+
+<div class="sep"><div class="sep-line"></div><span class="sep-star">✦✦✦</span><div class="sep-line"></div></div>
+
+<!-- ============ SECTION 2: 15 BÉNÉDICTIONS ============ -->
+<section class="section" id="15-benedictions">
+  <div class="section-header">
+    <span class="section-number">02</span>
+    <div class="section-line"></div>
+  </div>
+  <h2 class="section-title">🌟 Les 15 Bénédictions du Matin</h2>
+  <p class="section-subtitle">Après le lavage des mains, avant toute activité</p>
+  <br>
+
+  <div class="prayer-card">
+    <div class="card-letter">A</div>
+    <div class="card-name">Hanoten LaSekhvi Vina</div>
+    <div class="card-moment">En entendant le coq chanter (ou à l'aube)</div>
+    <div class="card-blessing">"Béni sois-Tu, Éternel notre Dieu, Roi de l'univers, qui donne au coq l'intelligence de distinguer entre le jour et la nuit."</div>
+  </div>
+
+  <div class="prayer-card">
+    <div class="card-letter">B</div>
+    <div class="card-name">Pokea'h Ivrim</div>
+    <div class="card-moment">En mettant la main sur ses yeux (à travers la tunique)</div>
+    <div class="card-blessing">"Béni sois-Tu, Éternel notre Dieu, Roi de l'univers, qui ouvre les yeux des aveugles."</div>
+  </div>
+
+  <div class="prayer-card">
+    <div class="card-letter">C</div>
+    <div class="card-name">Malbich Aroumim</div>
+    <div class="card-moment">En enfilant sa tunique (encore couché)</div>
+    <div class="card-blessing">"Béni sois-Tu, Éternel notre Dieu, Roi de l'univers, qui vêt les nus."</div>
+  </div>
+
+  <div class="prayer-card">
+    <div class="card-letter">D</div>
+    <div class="card-name">Matir Assourim</div>
+    <div class="card-moment">En s'asseyant (on délie ses membres liés par le sommeil)</div>
+    <div class="card-blessing">"Béni sois-Tu, Éternel notre Dieu, Roi de l'univers, qui délivre les captifs."</div>
+  </div>
+
+  <div class="prayer-card">
+    <div class="card-letter">E</div>
+    <div class="card-name">Zokef Kefoufim</div>
+    <div class="card-moment">En se redressant (on était courbé)</div>
+    <div class="card-blessing">"Béni sois-Tu, Éternel notre Dieu, Roi de l'univers, qui redresse ceux qui sont courbés."</div>
+  </div>
+
+  <div class="prayer-card">
+    <div class="card-letter">F</div>
+    <div class="card-name">Roka HaAretz Al HaMayim</div>
+    <div class="card-moment">En posant les pieds au sol</div>
+    <div class="card-blessing">"Béni sois-Tu, Éternel notre Dieu, Roi de l'univers, qui étend la terre sur les eaux."</div>
+  </div>
+
+  <div class="prayer-card">
+    <div class="card-letter">G</div>
+    <div class="card-name">She'asah Li Kol Tsorki</div>
+    <div class="card-moment">En se chaussant</div>
+    <div class="card-blessing">"Béni sois-Tu, Éternel notre Dieu, Roi de l'univers, qui a pourvu à tous mes besoins."</div>
+  </div>
+
+  <div class="prayer-card">
+    <div class="card-letter">H</div>
+    <div class="card-name">Hamekhin Mits'adé Gaver</div>
+    <div class="card-moment">En marchant</div>
+    <div class="card-blessing">"Béni sois-Tu, Éternel notre Dieu, Roi de l'univers, qui affermit les pas de l'homme."</div>
+  </div>
+
+  <div class="prayer-card">
+    <div class="card-letter">I</div>
+    <div class="card-name">Ozer Israël Bigvoura</div>
+    <div class="card-moment">En ceignant une ceinture</div>
+    <div class="card-blessing">"Béni sois-Tu, Éternel notre Dieu, Roi de l'univers, qui ceint Israël de force."</div>
+  </div>
+
+  <div class="prayer-card">
+    <div class="card-letter">J</div>
+    <div class="card-name">Oter Israël Bétifara</div>
+    <div class="card-moment">En mettant un chapeau ou une coiffe</div>
+    <div class="card-blessing">"Béni sois-Tu, Éternel notre Dieu, Roi de l'univers, qui couronne Israël de splendeur."</div>
+  </div>
+
+  <div class="prayer-card">
+    <div class="card-letter">K</div>
+    <div class="card-name">Shelo Asani Goï</div>
+    <div class="card-blessing">"Béni sois-Tu, Éternel notre Dieu, Roi de l'univers, qui m'a racheté par le salut de Jésus-Christ, mon Seigneur."</div>
+  </div>
+
+  <div class="prayer-card">
+    <div class="card-letter">L</div>
+    <div class="card-name">Shelo Asani Aved</div>
+    <div class="card-blessing">"Béni sois-Tu, Éternel notre Dieu, Roi de l'univers, qui n'a pas fait de moi un esclave."</div>
+  </div>
+
+  <div class="prayer-card">
+    <div class="card-letter">M</div>
+    <div class="card-name">Shelo Asani Isha</div>
+    <div class="card-blessing">"Béni sois-Tu, Éternel notre Dieu, Roi de l'univers, qui n'a pas fait de moi une femme."</div>
+  </div>
+</section>
+
+<div class="sep"><div class="sep-line"></div><span class="sep-star">✦</span><div class="sep-line"></div></div>
+
+<!-- ============ SECTION 3: TORAH ============ -->
+<section class="section" id="torah">
+  <div class="section-header">
+    <span class="section-number">03</span>
+    <div class="section-line"></div>
+  </div>
+  <h2 class="section-title">📜 Bénédictions de la Torah</h2>
+  <br>
+
+  <div class="prayer-card">
+    <div class="card-name">La'asok bedivrei Torah — Première partie</div>
+    <div class="card-blessing">"Béni sois-Tu, Éternel notre Dieu, Roi de l'univers, qui nous a sanctifiés par Ses commandements et nous a ordonné de nous occuper des paroles de la Torah."</div>
+  </div>
+
+  <div class="prayer-card">
+    <div class="card-name">Veha'arev na — Deuxième partie</div>
+    <div class="card-blessing">"Rends agréables, je Te prie, Éternel notre Dieu, les paroles de Ta Torah dans notre bouche et dans la bouche de Ton peuple la maison d'Israël, et que nous, nos descendants et les descendants de Ton peuple la maison d'Israël, nous connaissions tous Ton Nom et étudiions Ta Torah pour Elle-même."</div>
+  </div>
+
+  <div class="prayer-card">
+    <div class="card-name">Asher bahar banou — Troisième partie</div>
+    <div class="card-blessing">"Béni sois-Tu, Éternel notre Dieu, Roi de l'univers, qui nous a choisis parmi tous les peuples et nous a donné Sa Torah. Béni sois-Tu, Éternel, qui donne la Torah."</div>
+  </div>
+</section>
+
+<div class="sep"><div class="sep-line"></div><span class="sep-star">✦✦✦</span><div class="sep-line"></div></div>
+
+<!-- ============ SECTION 4: ADON OLAM ============ -->
+<section class="section" id="adon-olam">
+  <div class="section-header">
+    <span class="section-number">04</span>
+    <div class="section-line"></div>
+  </div>
+  <h2 class="section-title">♾️ Adon Olam — Le Maître du Monde</h2>
+  <br>
+
+  <table class="adon-table">
+    <tr><td>1</td><td>Maître du monde, qui régnait avant que toute créature fût créée</td></tr>
+    <tr><td>2</td><td>Au temps où tout fut fait par Sa volonté, alors Son nom fut proclamé Roi</td></tr>
+    <tr><td>3</td><td>Et après que tout aura cessé, Lui seul régnera, redoutable</td></tr>
+    <tr><td>4</td><td>Il était, Il est, et Il sera dans la gloire</td></tr>
+    <tr><td>5</td><td>Il est Unique, et nul n'est second pour L'égaler ou L'associer</td></tr>
+    <tr><td>6</td><td>Sans commencement, sans fin, à Lui la puissance et l'autorité</td></tr>
+    <tr><td>7</td><td>Il est mon Dieu, mon Sauveur vivant, mon rocher, mon lot au temps de la détresse</td></tr>
+    <tr><td>8</td><td>Il est mon étendard, mon refuge, la part de ma coupe le jour où j'appelle</td></tr>
+    <tr><td>9</td><td>En Sa main je dépose mon esprit, quand je dors et quand je m'éveille</td></tr>
+    <tr><td>10</td><td>Et avec mon esprit, mon corps, l'Éternel est à moi, je ne craindrai pas</td></tr>
+  </table>
+
+  <div class="sep"><div class="sep-line"></div><span class="sep-star">✦</span><div class="sep-line"></div></div>
+
+  <h3 style="font-family: 'Cinzel', serif; color: var(--gold-light); margin-bottom:16px;">📿 Section du Sacrifice Perpétuel (Nombres 28:1-8)</h3>
+  <div class="quote-block">
+    <p>"L'Éternel parla à Moïse, disant : Ordonne aux enfants d'Israël et dis-leur : Mon offrande, Mon pain pour Mes sacrifices, Mes parfums d'agréable odeur, vous veillerez à Me les présenter en leur temps. Tu leur diras : Voici le sacrifice que vous offrirez à l'Éternel : deux agneaux d'un an, sans défaut, chaque jour, en holocauste perpétuel..."</p>
+    <div class="quote-ref">Nombres 28, 1-8</div>
+  </div>
+
+  <h3 style="font-family: 'Cinzel', serif; color: var(--gold-light); margin: 24px 0 16px;">🌿 La Composition de l'Encens (Exode 30:34-36)</h3>
+  <div class="quote-block">
+    <p>"Prends des aromates, du stacté, de l'ongle odorant, du galbanum, des aromates et de l'encens pur ; que le tout soit en poids égaux. Tu feras avec cela un encens, composition de parfums, œuvre de parfumeur, salé, pur, saint..."</p>
+    <div class="quote-ref">Exode 30, 34-36</div>
+  </div>
+</section>
+
+<div class="sep"><div class="sep-line"></div><span class="sep-star">✦✦✦</span><div class="sep-line"></div></div>
+
+<!-- ============ SECTION 5: PSAUMES ============ -->
+<section class="section" id="psaumes">
+  <div class="section-header">
+    <span class="section-number">05</span>
+    <div class="section-line"></div>
+  </div>
+  <h2 class="section-title">🎵 Psaumes de Louange</h2>
+  <p class="section-subtitle">Cliquez pour déplier chaque psaume</p>
+  <br>
+
+  <!-- Psaume 145 -->
+  <div class="psalm-container">
+    <div class="psalm-header" onclick="togglePsalm(this)">
+      <div class="psalm-number">145</div>
+      <div>
+        <div class="psalm-title">Ashrei — Psaume de David</div>
+        <div style="font-size:0.8rem; color: var(--text-dim); font-style:italic; margin-top:3px;">Louange et exaltation de l'Éternel</div>
+      </div>
+    </div>
+    <div class="psalm-body">
+      <p>Je t'exalterai, ô mon Dieu, mon roi ! Et je bénirai ton nom à toujours et à perpétuité.</p>
+      <p>Chaque jour je te bénirai, Et je célébrerai ton nom à toujours et à perpétuité.</p>
+      <p>L'Éternel est grand et très digne de louange, Et sa grandeur est insondable.</p>
+      <p>L'Éternel est miséricordieux et compatissant, Lent à la colère et plein de bonté.</p>
+      <p>L'Éternel est bon envers tous, Et ses compassions s'étendent sur toutes ses œuvres.</p>
+      <p>L'Éternel soutient tous ceux qui tombent, Et il redresse tous ceux qui sont courbés.</p>
+      <p>Les yeux de tous espèrent en toi, Et tu leur donnes la nourriture en son temps.</p>
+      <p>Tu ouvres ta main, Et tu rassasies à souhait tout ce qui a vie.</p>
+      <p>L'Éternel est près de tous ceux qui l'invoquent, De tous ceux qui l'invoquent avec sincérité.</p>
+      <p>Que ma bouche publie la louange de l'Éternel, Et que toute chair bénisse son saint nom, À toujours et à perpétuité !</p>
+    </div>
+    <button class="psalm-toggle" onclick="togglePsalm(this.previousElementSibling.previousElementSibling)">▼ Afficher le Psaume 145</button>
+  </div>
+
+  <!-- Psaume 144 -->
+  <div class="psalm-container">
+    <div class="psalm-header" onclick="togglePsalm(this)">
+      <div class="psalm-number">144</div>
+      <div>
+        <div class="psalm-title">De David — Béni soit l'Éternel mon rocher</div>
+        <div style="font-size:0.8rem; color: var(--text-dim); font-style:italic; margin-top:3px;">Prière de guerre et de paix</div>
+      </div>
+    </div>
+    <div class="psalm-body">
+      <p>Béni soit l'Eternel, mon rocher, Qui exerce mes mains au combat, Mes doigts à la bataille,</p>
+      <p>Mon bienfaiteur et ma forteresse, Ma haute retraite et mon libérateur, Mon bouclier, celui qui est mon refuge.</p>
+      <p>Éternel, qu'est-ce que l'homme, pour que tu le connaisses ? Le fils de l'homme, pour que tu prennes garde à lui ?</p>
+      <p>L'homme est semblable à un souffle, Ses jours sont comme l'ombre qui passe.</p>
+      <p>Ô Dieu ! je te chanterai un cantique nouveau, Je te célébrerai sur le luth à dix cordes.</p>
+      <p>Heureux le peuple pour qui il en est ainsi ! Heureux le peuple dont l'Éternel est le Dieu !</p>
+    </div>
+    <button class="psalm-toggle" onclick="togglePsalm(this.previousElementSibling.previousElementSibling)">▼ Afficher le Psaume 144</button>
+  </div>
+
+  <!-- Psaume 20 -->
+  <div class="psalm-container">
+    <div class="psalm-header" onclick="togglePsalm(this)">
+      <div class="psalm-number">20</div>
+      <div>
+        <div class="psalm-title">Yaankha Adonaï — Au chef des chantres</div>
+        <div style="font-size:0.8rem; color: var(--text-dim); font-style:italic; margin-top:3px;">Prière pour l'exaucement</div>
+      </div>
+    </div>
+    <div class="psalm-body">
+      <p>Que l'Éternel t'exauce au jour de la détresse, Que le nom du Dieu de Jacob te protège !</p>
+      <p>Que du sanctuaire il t'envoie du secours, Que de Sion il te soutienne !</p>
+      <p>Qu'il te donne ce que ton cœur désire, Et qu'il accomplisse tous tes desseins !</p>
+      <p>Je sais déjà que l'Éternel sauve son oint ; Il l'exaucera des cieux, de sa sainte demeure.</p>
+      <p>Ceux-ci s'appuient sur leurs chars, ceux-là sur leurs chevaux ; Nous, nous invoquons le nom de l'Éternel, notre Dieu.</p>
+      <p>Eux, ils plient, et ils tombent ; Nous, nous tenons ferme, et restons debout.</p>
+      <p>Éternel, sauve le roi ! Qu'il nous exauce, quand nous l'invoquons !</p>
+    </div>
+    <button class="psalm-toggle" onclick="togglePsalm(this.previousElementSibling.previousElementSibling)">▼ Afficher le Psaume 20</button>
+  </div>
+</section>
+
+<div class="sep"><div class="sep-line"></div><span class="sep-star">✦✦✦</span><div class="sep-line"></div></div>
+
+<!-- ============ SECTION 6: CHEMA ============ -->
+<section class="section" id="shema">
+  <div class="section-header">
+    <span class="section-number">06</span>
+    <div class="section-line"></div>
+  </div>
+  <h2 class="section-title">🕊️ Le Chema Israël & Ses Bénédictions</h2>
+  <br>
+
+  <div class="prayer-card">
+    <div class="card-name">Yotser Or — "Qui forme la lumière" <span style="font-size:0.75rem;color:var(--accent-teal);margin-left:8px;">🕯 Dit debout</span></div>
+    <div class="card-blessing">"Béni sois-Tu, Éternel notre Dieu, Roi de l'univers, qui forme la lumière et crée les ténèbres, qui fait la paix et crée tout. Qui éclaire la terre et ceux qui l'habitent avec miséricorde, et dans Sa bonté renouvelle chaque jour, constamment, l'œuvre de la création..."</div>
+  </div>
+
+  <div class="prayer-card">
+    <div class="card-name">Ahavah Rabbah — "Amour éternel" <span style="font-size:0.75rem;color:var(--accent-teal);margin-left:8px;">🕯 Dit debout</span></div>
+    <div class="card-blessing">"D'un amour éternel Tu nous as aimés, Éternel notre Dieu, d'une grande et immense pitié Tu as eu pitié de nous... mets dans notre cœur de comprendre et de discerner, d'écouter, d'étudier et d'enseigner, de garder, d'accomplir et de maintenir toutes les paroles de l'étude de Ta Torah avec amour. Béni sois-Tu, Éternel, qui choisit Son peuple Israël avec amour."</div>
+  </div>
+
+  <div class="highlight-box" style="text-align:center; margin: 24px 0;">
+    <div style="font-family:'Cinzel',serif; font-size:1.3rem; color:var(--gold); letter-spacing:0.15em; margin-bottom:8px;">שְׁמַע יִשְׂרָאֵל</div>
+    <div style="font-style:italic; font-size:1.1rem; color:var(--text);">"Écoute Israël, l'Éternel est notre Dieu, l'Éternel est <strong style="color:var(--gold)">UN</strong>."</div>
+  </div>
+
+  <h3 style="font-family:'Cinzel',serif; color:var(--gold-light); margin: 24px 0 12px;">Les Trois Sections du Chema</h3>
+
+  <div class="shema-section">
+    <div class="shema-tab" onclick="toggleShema(this)">
+      <span>Première Section</span>
+      <span class="shema-ref">Deutéronome 6, 4-9 ↓</span>
+    </div>
+    <div class="shema-body">
+      Tu aimeras l'Éternel ton Dieu de tout ton cœur, de toute ton âme et de tout ton pouvoir. Ces paroles que Je te commande aujourd'hui seront sur ton cœur. Tu les inculqueras à tes enfants et tu en parleras quand tu seras assis dans ta maison, quand tu marcheras sur la route, quand tu te coucheras et quand tu te lèveras. Tu les attacheras comme un signe sur ton bras, elles seront comme des fronteaux entre tes yeux. Tu les écriras sur les poteaux de ta maison et sur tes portes.
+    </div>
+  </div>
+
+  <div class="shema-section">
+    <div class="shema-tab" onclick="toggleShema(this)">
+      <span>Deuxième Section</span>
+      <span class="shema-ref">Deutéronome 11, 13-21 ↓</span>
+    </div>
+    <div class="shema-body">
+      Si vous obéissez à mes commandements que je vous prescris aujourd'hui, si vous aimez l'Éternel, votre Dieu, et si vous le servez de tout votre cœur et de toute votre âme, je donnerai à votre pays la pluie en son temps... Gardez-vous de laisser séduire votre cœur, de vous détourner, de servir d'autres dieux et de vous prosterner devant eux... Vous les enseignerez à vos enfants, et vous leur en parlerez quand tu seras dans ta maison, quand tu iras en voyage, quand tu te coucheras et quand tu te lèveras.
+    </div>
+  </div>
+
+  <div class="shema-section">
+    <div class="shema-tab" onclick="toggleShema(this)">
+      <span>Troisième Section</span>
+      <span class="shema-ref">Nombres 15, 37-41 ↓</span>
+    </div>
+    <div class="shema-body">
+      L'Éternel dit à Moïse : Parle aux enfants d'Israël, et dis-leur qu'ils se fassent, de génération en génération, une frange au bord de leurs vêtements, et qu'ils mettent un cordon bleu sur cette frange... Quand vous aurez cette frange, vous la regarderez, et vous vous souviendrez de tous les commandements de l'Éternel pour les mettre en pratique... Je suis l'Éternel, votre Dieu, qui vous ai fait sortir du pays d'Égypte, pour être votre Dieu.
+    </div>
+  </div>
+
+  <br>
+  <div class="prayer-card">
+    <div class="card-name">Bénédiction après le Chema — Émét VeYatsiv</div>
+    <div class="card-blessing">"Vrai et certain, établi et durable, juste et fidèle, aimé et précieux... Le Roi éternel de l'univers est notre Roi, le Rocher de Jacob, le Bouclier de notre salut. De génération en génération Il demeure, Son nom subsiste, Son trône est établi... Béni sois-Tu, Éternel, qui a racheté Israël."</div>
+  </div>
+</section>
+
+<div class="sep"><div class="sep-line"></div><span class="sep-star">✦✦✦</span><div class="sep-line"></div></div>
+
+<!-- ============ SECTION 7: AMIDA — 19 BÉNÉDICTIONS ============ -->
+<section class="section" id="amida">
+  <div class="section-header">
+    <span class="section-number">07</span>
+    <div class="section-line"></div>
+  </div>
+  <h2 class="section-title">🙏 L'Amida — Les 19 Bénédictions</h2>
+  <p class="section-subtitle">La Prière Silencieuse debout — avec gestuelle</p>
+  <br>
+
+  <div class="highlight-box">
+    <div style="font-family:'Cinzel',serif; font-size:0.85rem; color:var(--gold); margin-bottom:10px;">ÉTAPE PRÉLIMINAIRE</div>
+    <div class="gesture-steps">
+      <div class="gesture-step">
+        <div class="step-num">1</div>
+        <div>Vous êtes debout, les pieds joints</div>
+      </div>
+      <div class="gesture-step">
+        <div class="step-num">2</div>
+        <div>Faites <strong>3 petits pas en avant</strong> (comme pour s'approcher d'un roi)</div>
+      </div>
+      <div class="gesture-step">
+        <div class="step-num">3</div>
+        <div>Restez debout, pieds joints</div>
+      </div>
+      <div class="gesture-step">
+        <div class="step-num">4</div>
+        <div>Dites : <em>"Ado-naï séfataï tifta'h..." (Seigneur, ouvre mes lèvres...)</em></div>
+      </div>
+    </div>
+  </div>
+
+  <br>
+  <h3 style="font-family:'Cinzel',serif; color:var(--text-dim); font-size:0.85rem; letter-spacing:0.2em; text-transform:uppercase; margin-bottom:16px;">⬛ Les 3 premières — Louanges</h3>
+
+  <div class="amida-card" onclick="toggleAmida(this)">
+    <div class="amida-header">
+      <div class="amida-num">I</div>
+      <div class="amida-name">Avot — Les Pères <span>Inclinaisons ↕</span></div>
+      <span class="amida-arrow">▼</span>
+    </div>
+    <div class="amida-body">
+      <blockquote>"Béni sois-Tu, Éternel notre Dieu et Dieu de nos pères, Dieu d'Abraham, Dieu d'Isaac et Dieu de Jacob, Dieu grand, puissant et redoutable, Dieu suprême, qui accorde de bonnes grâces, possède tout, se souvient des grâces des pères et amène un rédempteur aux enfants de leurs enfants pour l'amour de Son nom avec amour. Roi qui secourt, sauve et protège. Béni sois-Tu, Éternel, bouclier d'Abraham."</blockquote>
+    </div>
+  </div>
+
+  <div class="amida-card" onclick="toggleAmida(this)">
+    <div class="amida-header">
+      <div class="amida-num">II</div>
+      <div class="amida-name">Guevourot — Puissances <span>Inclinaisons ↕</span></div>
+      <span class="amida-arrow">▼</span>
+    </div>
+    <div class="amida-body">
+      <blockquote>"Tu es puissant pour toujours, Seigneur, Tu fais revivre les morts, Tu es puissant pour sauver. Tu nourris les vivants avec grâce, Tu fais revivre les morts avec de grandes miséricordes, Tu soutiens ceux qui tombent, Tu guéris les malades, Tu délies les captifs... Béni sois-Tu, Éternel, qui fait revivre les morts."</blockquote>
+    </div>
+  </div>
+
+  <div class="amida-card" onclick="toggleAmida(this)">
+    <div class="amida-header">
+      <div class="amida-num">III</div>
+      <div class="amida-name">Kedoushat HaShem — Sainteté du Nom</div>
+      <span class="amida-arrow">▼</span>
+    </div>
+    <div class="amida-body">
+      <blockquote>"Tu es saint et Ton nom est saint, et les saints chaque jour Te louent, éternellement. Béni sois-Tu, Éternel, le Dieu saint."</blockquote>
+    </div>
+  </div>
+
+  <br>
+  <h3 style="font-family:'Cinzel',serif; color:var(--text-dim); font-size:0.85rem; letter-spacing:0.2em; text-transform:uppercase; margin-bottom:16px;">⬜ Les 13 intermédiaires — Demandes</h3>
+
+  <div class="amida-card" onclick="toggleAmida(this)">
+    <div class="amida-header"><div class="amida-num">IV</div><div class="amida-name">Da'at — Intelligence</div><span class="amida-arrow">▼</span></div>
+    <div class="amida-body"><blockquote>"Tu accordes gracieusement à l'homme la connaissance, et Tu enseignes à l'humain l'intelligence. Accorde-nous de Toi connaissance, intelligence et sagesse. Béni sois-Tu, Éternel, qui accordes gracieusement la connaissance."</blockquote></div>
+  </div>
+
+  <div class="amida-card" onclick="toggleAmida(this)">
+    <div class="amida-header"><div class="amida-num">V</div><div class="amida-name">Téchouva — Repentir</div><span class="amida-arrow">▼</span></div>
+    <div class="amida-body"><blockquote>"Fais-nous revenir, notre Père, à Ta Torah, rapproche-nous, notre Roi, de Ton service, et ramène-nous par un repentir complet devant Toi. Béni sois-Tu, Éternel, qui désires le repentir."</blockquote></div>
+  </div>
+
+  <div class="amida-card" onclick="toggleAmida(this)">
+    <div class="amida-header"><div class="amida-num">VI</div><div class="amida-name">Sélicha — Pardon</div><span class="amida-arrow">▼</span></div>
+    <div class="amida-body"><blockquote>"Pardonne-nous, notre Père, car nous avons péché, absous-nous, notre Roi, car nous avons failli, car Tu es un Dieu bon et qui pardonne. Béni sois-Tu, Éternel, clément qui multiplie le pardon."</blockquote></div>
+  </div>
+
+  <div class="amida-card" onclick="toggleAmida(this)">
+    <div class="amida-header"><div class="amida-num">VII</div><div class="amida-name">Guéoula — Rédemption</div><span class="amida-arrow">▼</span></div>
+    <div class="amida-body"><blockquote>"Regarde notre misère, défends notre cause, rachète-nous rapidement pour l'amour de Ton nom, car Tu es un puissant rédempteur. Béni sois-Tu, Éternel, qui rachète Israël."</blockquote></div>
+  </div>
+
+  <div class="amida-card" onclick="toggleAmida(this)">
+    <div class="amida-header"><div class="amida-num">VIII</div><div class="amida-name">Refoua — Guérison</div><span class="amida-arrow">▼</span></div>
+    <div class="amida-body"><blockquote>"Guéris-nous, Éternel, et nous serons guéris, sauve-nous et nous serons sauvés, car Tu es notre louange. Fais monter une guérison complète pour toutes nos blessures... Béni sois-Tu, Éternel, qui guérit les malades de Son peuple Israël."</blockquote></div>
+  </div>
+
+  <div class="amida-card" onclick="toggleAmida(this)">
+    <div class="amida-header"><div class="amida-num">IX</div><div class="amida-name">Birkat HaShanim — Bénédiction des années</div><span class="amida-arrow">▼</span></div>
+    <div class="amida-body"><blockquote>"Bénis sur nous, Éternel notre Dieu, cette année et toutes ses récoltes pour le bien, donne rosée et pluie en bénédiction sur la face de la terre... Béni sois-Tu, Éternel, qui bénis les années."</blockquote></div>
+  </div>
+
+  <div class="amida-card" onclick="toggleAmida(this)">
+    <div class="amida-header"><div class="amida-num">X</div><div class="amida-name">Kibouts Galiot — Rassemblement des exilés</div><span class="amida-arrow">▼</span></div>
+    <div class="amida-body"><blockquote>"Sonne du grand chofar pour notre liberté, élève l'étendard pour rassembler nos exilés, rassemble-nous ensemble des quatre coins de la terre vers notre pays. Béni sois-Tu, Éternel, qui rassembles les dispersés de Son peuple Israël."</blockquote></div>
+  </div>
+
+  <div class="amida-card" onclick="toggleAmida(this)">
+    <div class="amida-header"><div class="amida-num">XI</div><div class="amida-name">Birkat HaDin — Bénédiction du jugement</div><span class="amida-arrow">▼</span></div>
+    <div class="amida-body"><blockquote>"Rends nos juges comme autrefois, et nos conseillers comme au commencement, enlève de nous le chagrin et les soupirs, et règne sur nous, Toi, Éternel, seul, avec miséricorde et justice. Béni sois-Tu, Éternel, Roi qui aimes la justice et le jugement."</blockquote></div>
+  </div>
+
+  <div class="amida-card" onclick="toggleAmida(this)">
+    <div class="amida-header"><div class="amida-num">XII</div><div class="amida-name">Birkat HaMinim — Contre les hérétiques</div><span class="amida-arrow">▼</span></div>
+    <div class="amida-body"><blockquote>"Aux délateurs, qu'il n'y ait pas d'espoir, et que tous les hérétiques périssent à jamais, et que tous les ennemis de Ton peuple soient rapidement retranchés... Béni sois-Tu, Éternel, qui brises les ennemis et humilies les arrogants."</blockquote></div>
+  </div>
+
+  <div class="amida-card" onclick="toggleAmida(this)">
+    <div class="amida-header"><div class="amida-num">XIII</div><div class="amida-name">Tsadikim — Sur les Justes</div><span class="amida-arrow">▼</span></div>
+    <div class="amida-body"><blockquote>"Sur les justes, sur les pieux, sur les anciens de Ton peuple la maison d'Israël... que Tes miséricordes s'émeuvent, Éternel notre Dieu, donne une bonne récompense à tous ceux qui ont confiance en Ton nom... Béni sois-Tu, Éternel, appui et sécurité pour les justes."</blockquote></div>
+  </div>
+
+  <div class="amida-card" onclick="toggleAmida(this)">
+    <div class="amida-header"><div class="amida-num">XIV</div><div class="amida-name">Binyan Yéroushalaïm — Construction de Jérusalem</div><span class="amida-arrow">▼</span></div>
+    <div class="amida-body"><blockquote>"À Jérusalem Ta ville, reviens avec miséricorde, habite en elle comme Tu l'as dit, bâtis-la bientôt de nos jours, édifice éternel, et le trône de David Ton serviteur, installe-le rapidement en elle. Béni sois-Tu, Éternel, qui bâtis Jérusalem."</blockquote></div>
+  </div>
+
+  <div class="amida-card" onclick="toggleAmida(this)">
+    <div class="amida-header"><div class="amida-num">XV</div><div class="amida-name">Birkat David — Bénédiction de David</div><span class="amida-arrow">▼</span></div>
+    <div class="amida-body"><blockquote>"Le germe de David Ton serviteur, fais-le germer rapidement, et que sa puissance s'élève par Ton salut. Car Ton salut nous espérons tout le jour. Béni sois-Tu, Éternel, qui fais germer la puissance du salut."</blockquote></div>
+  </div>
+
+  <div class="amida-card" onclick="toggleAmida(this)">
+    <div class="amida-header"><div class="amida-num">XVI</div><div class="amida-name">Téfila — Prière</div><span class="amida-arrow">▼</span></div>
+    <div class="amida-body"><blockquote>"Entends notre voix, Éternel notre Dieu, Père miséricordieux, aie pitié de nous, reçois avec miséricorde et bienveillance notre prière... Ne nous renvoie pas vides de devant Toi. Béni sois-Tu, Éternel, qui écoute la prière."</blockquote></div>
+  </div>
+
+  <br>
+  <h3 style="font-family:'Cinzel',serif; color:var(--text-dim); font-size:0.85rem; letter-spacing:0.2em; text-transform:uppercase; margin-bottom:16px;">⬛ Les 3 dernières — Actions de grâce</h3>
+
+  <div class="amida-card" onclick="toggleAmida(this)">
+    <div class="amida-header"><div class="amida-num">XVII</div><div class="amida-name">Avoda — Service du Temple</div><span class="amida-arrow">▼</span></div>
+    <div class="amida-body"><blockquote>"Agrée, Éternel notre Dieu, Ton peuple Israël et leur prière, reçois, ramène le service au Saint des Saints de Ta maison... Que nos yeux voient Ton retour à Sion avec miséricorde. Béni sois-Tu, Éternel, qui ramène Sa présence à Sion."</blockquote></div>
+  </div>
+
+  <div class="amida-card" onclick="toggleAmida(this)">
+    <div class="amida-header"><div class="amida-num">XVIII</div><div class="amida-name">Hoda'ah — Action de grâce <span>Inclinaisons ↕</span></div><span class="amida-arrow">▼</span></div>
+    <div class="amida-body"><blockquote>"Nous Te rendons grâce, car c'est Toi l'Éternel notre Dieu et Dieu de nos pères, pour toujours et à jamais. Rocher de notre vie, Bouclier de notre salut... pour Tes miracles de chaque jour avec nous, pour Tes merveilles et Tes bontés à tout moment, soir, matin et midi. Béni sois-Tu, Éternel, le Bon, Ton nom, et à Toi il convient de rendre grâce."</blockquote></div>
+  </div>
+
+  <div class="amida-card" onclick="toggleAmida(this)">
+    <div class="amida-header"><div class="amida-num">XIX</div><div class="amida-name">Birkat Kohanim — Paix</div><span class="amida-arrow">▼</span></div>
+    <div class="amida-body"><blockquote>"Accorde la paix, la bonté et la bénédiction, la grâce, la faveur et la miséricorde, sur nous et sur tout Israël Ton peuple. Bénis-nous, notre Père, nous tous, ensemble, par la lumière de Ta face... Béni sois-Tu, Éternel, qui bénis Son peuple Israël par la paix."</blockquote></div>
+  </div>
+
+  <br>
+  <div class="highlight-box">
+    <div style="font-family:'Cinzel',serif; font-size:0.85rem; color:var(--accent-teal); margin-bottom:12px;">FIN DE L'AMIDA — Ossé Shalom</div>
+    <p style="font-style:italic; margin-bottom:12px;">"Celui qui fait la paix dans Ses hauteurs, qu'Il fasse la paix sur nous et sur tout Israël, et dites Amen."</p>
+    <div class="gesture-steps">
+      <div class="gesture-step"><div class="step-num">↩</div><div>Faire <strong>3 petits pas en arrière</strong> (en commençant par le pied gauche)</div></div>
+      <div class="gesture-step"><div class="step-num">↔</div><div>Incliner la tête à gauche, à droite, puis devant (prendre congé du roi)</div></div>
+    </div>
+  </div>
+
+  <div class="quote-block" style="margin-top:20px;">
+    <p><strong>"Que soient agréables les paroles de ma bouche et la méditation de mon cœur devant Toi, Éternel, mon rocher et mon rédempteur."</strong></p>
+    <div class="quote-ref">Psaumes 19, 15 — Yihyou Leratzon</div>
+  </div>
+
+  <div class="prayer-card" style="margin-top:16px;">
+    <div class="card-name">Elo-haï Netsor — Mon Dieu, garde</div>
+    <div class="card-blessing">"Mon Dieu, garde ma langue du mal, et mes lèvres de parler tromperie. À ceux qui maudissent mon âme, que je me taise... Ouvre mon cœur à Ta Torah, et que mon âme poursuive Tes commandements... Agis pour l'amour de Ton nom, agis pour l'amour de Ta droite, agis pour l'amour de Ta Torah, agis pour l'amour de Ta sainteté."</div>
+  </div>
+</section>
+
+<div class="sep"><div class="sep-line"></div><span class="sep-star">✦✦✦</span><div class="sep-line"></div></div>
+
+<!-- ============ SECTION 8: TAHANOUN ============ -->
+<section class="section" id="tahanoun">
+  <div class="section-header">
+    <span class="section-number">08</span>
+    <div class="section-line"></div>
+  </div>
+  <h2 class="section-title">💔 Tahanoun — Prières de Supplication</h2>
+  <br>
+
+  <div class="quote-block">
+    <p>"Notre Dieu et Dieu de nos pères, que notre prière vienne devant Toi, et ne Te dérobe pas à notre supplication. Car nous ne sommes pas assez effrontés et obstinés pour dire devant Toi, Éternel notre Dieu et Dieu de nos pères, que nous sommes justes et n'avons pas péché. Mais nous et nos pères, nous avons péché."</p>
+  </div>
+
+  <h3 style="font-family:'Cinzel',serif; color:var(--gold-light); margin: 24px 0 12px; font-size:0.95rem; letter-spacing:0.1em;">La Confession Alphabétique</h3>
+  <p style="font-size:0.85rem; color:var(--accent-teal); font-style:italic; margin-bottom:14px;">⚠️ On frappe doucement son cœur avec le poing à chaque faute</p>
+
+  <div class="confession-grid">
+    <div class="confession-item">Nous avons été coupables</div>
+    <div class="confession-item">Nous avons trahi</div>
+    <div class="confession-item">Nous avons volé</div>
+    <div class="confession-item">Nous avons calomnié</div>
+    <div class="confession-item">Nous avons perverti</div>
+    <div class="confession-item">Nous avons agi méchamment</div>
+    <div class="confession-item">Nous avons agi avec arrogance</div>
+    <div class="confession-item">Nous avons été violents</div>
+    <div class="confession-item">Nous avons forgé des mensonges</div>
+    <div class="confession-item">Nous avons conseillé le mal</div>
+    <div class="confession-item">Nous avons menti</div>
+    <div class="confession-item">Nous avons moqué</div>
+    <div class="confession-item">Nous avons rebellé</div>
+    <div class="confession-item">Nous avons blasphémé</div>
+    <div class="confession-item">Nous avons dévié</div>
+    <div class="confession-item">Nous avons fait le mal</div>
+    <div class="confession-item">Nous avons transgressé</div>
+    <div class="confession-item">Nous avons opprimé</div>
+    <div class="confession-item">Nous avons obstiné</div>
+    <div class="confession-item">Nous avons été méchants</div>
+    <div class="confession-item">Nous avons corrompu</div>
+    <div class="confession-item">Nous avons abominé</div>
+    <div class="confession-item">Nous avons égaré</div>
+    <div class="confession-item">Nous avons égaré les autres</div>
+  </div>
+
+  <div class="attributes-box">
+    <div class="attributes-title">Les 13 Attributs de Miséricorde — י"ג מִדּוֹת</div>
+    <div class="attributes-verse">
+      "L'Éternel, l'Éternel, Dieu miséricordieux et compatissant,<br>
+      lent à la colère, riche en bonté et en fidélité,<br>
+      qui conserve son amour jusqu'à mille générations,<br>
+      qui pardonne l'iniquité, la rébellion et le péché,<br>
+      mais qui ne tient point le coupable pour innocent..."
+    </div>
+    <div style="font-size:0.8rem; color:var(--gold); margin-top:14px; font-family:'Cinzel',serif; letter-spacing:0.1em;">Exode 34, 6-7</div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <span class="footer-symbol">✡</span>
+  <strong style="font-family:'Cinzel',serif; color:var(--gold);">Shaharit — Prières du Matin</strong><br>
+  <span>Guide interactif complet des prières quotidiennes</span>
+</footer>
+
+<button id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+// ===== STARFIELD =====
+const canvas = document.getElementById('stars');
+const ctx = canvas.getContext('2d');
+let stars = [];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+function createStars() {
+  stars = [];
+  for (let i = 0; i < 150; i++) {
+    stars.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.5,
+      a: Math.random(),
+      speed: Math.random() * 0.005 + 0.001
+    });
+  }
+}
+
+function drawStars() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  stars.forEach(s => {
+    s.a += s.speed;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(201,168,76,${Math.abs(Math.sin(s.a)) * 0.6})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(drawStars);
+}
+
+resizeCanvas();
+createStars();
+drawStars();
+window.addEventListener('resize', () => { resizeCanvas(); createStars(); });
+
+// ===== SCROLL ANIMATIONS =====
+const sections = document.querySelectorAll('.section');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('visible');
+  });
+}, { threshold: 0.05 });
+sections.forEach(s => observer.observe(s));
+
+// ===== PROGRESS BAR =====
+const progress = document.getElementById('progress');
+window.addEventListener('scroll', () => {
+  const p = window.scrollY / (document.body.scrollHeight - window.innerHeight);
+  progress.style.width = (p * 100) + '%';
+  document.getElementById('back-top').classList.toggle('show', window.scrollY > 300);
+});
+
+// ===== NAV ACTIVE =====
+const navLinks = document.querySelectorAll('nav a');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 200) current = s.id;
+  });
+  navLinks.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+  });
+});
+
+// ===== TOGGLE FUNCTIONS =====
+function togglePsalm(header) {
+  const body = header.nextElementSibling;
+  const btn = header.parentElement.querySelector('.psalm-toggle');
+  const isOpen = body.classList.contains('expanded');
+  body.classList.toggle('expanded');
+  if (btn) btn.textContent = isOpen ? '▼ Afficher' : '▲ Réduire';
+}
+
+function toggleAmida(card) {
+  card.classList.toggle('open');
+}
+
+function toggleShema(tab) {
+  const body = tab.nextElementSibling;
+  body.classList.toggle('expanded');
+  const ref = tab.querySelector('.shema-ref');
+  if (ref) ref.textContent = ref.textContent.includes('↓') 
+    ? ref.textContent.replace('↓','↑') 
+    : ref.textContent.replace('↑','↓');
+}
+
+// ===== SMOOTH SCROLL =====
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const t = document.querySelector(a.getAttribute('href'));
+    if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+</script>
+</body>
+</html>
